@@ -586,6 +586,40 @@ io.on('connection', (socket) => {
         });
     });
 
+    socket.on('requestOldPhotographs', (playerID, lastOperation) => {
+        const tippedPlayerNames = OldPhotographs(currentSession);
+        let playerName;
+        currentSession.players.forEach((player) => {
+            if (player.id === playerID) {
+                playerName = player.name;
+            }
+        });
+
+        currentSession.players.forEach((player) => {
+            io.to(player.id).emit('publicOldPhotographs', playerName);
+        });
+        socket.emit('privateOldPhotographs', playerName, tippedPlayerNames, playerID, lastOperation);
+    });
+
+    socket.on('requestFinishOldPhotographs', (playerID, lastOperation) => {
+        currentSession.players.forEach((player) => {
+            io.to(player.id).emit('finishOldPhotographs', playerID, lastOperation);
+        });
+    });
+
+    socket.on('requestConfession', (playerID, lastOperation) => {
+        const { playerName, playerRole } = Confession(playerID, currentSession);
+
+        currentSession.players.forEach((player) => {
+           io.to(player.id).emit('publicConfession', playerName);
+        });
+        socket.emit('confesserConfession', playerName, playerRole, playerID, lastOperation);
+    });
+
+
+
+
+    socket.on('requestDiscussionsPhase')
 });
 
 server.listen(3000, () => {

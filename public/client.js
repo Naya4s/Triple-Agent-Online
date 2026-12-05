@@ -12,6 +12,10 @@ settingsBtn.addEventListener('click', () => {
 });
 
 let playerName = ''
+// sessionPlayers[i][0] = playerIDs
+// sessionPlayers[i][1] = playerNames
+let sessionPlayers = []
+
 
 const guestBtn = document.getElementById('guestBtn');
 const guestWarningPopup = document.getElementById('guestWarningPopup');
@@ -150,9 +154,8 @@ socket.on('sessionUpdated', (currentSession, sessionChange, leavingPlayerName) =
             }
 
             if (sessionChange === 'started') {
-
+                sessionPlayers = currentSession.players;
             }
-
         }
     }
 });
@@ -359,6 +362,7 @@ socket.on('privateAnonymousTip', (playerName, tippedPlayerName, tippedPlayerRole
     anonymousTipAgencyLogo.alt = tippedPlayerRole === 'service' ? 'Service Logo' : 'VIRUS Logo';
     anonymousTipPrivateScreen.classList.remove('hidden');
 
+    // THIS WILL BE CHANGED WITH A BUTTON
     setTimeout(() => {
         anonymousTipPrivateScreen.classList.add('hidden');
         socket.emit('requestFinishAnonymousTip', playerID, lastOperation);
@@ -370,7 +374,9 @@ socket.on('finishAnonymousTip', (playerID, lastOperation) => {
     anonymousTipPublicMessage.classList.add('hidden');
 
     if (lastOperation) {
-
+        if (playerID === socket.id) {
+            socket.emit('requestDiscussionsPhase');
+        }
     } else {
         waitingOperationScreen.classList.remove('hidden');
         setTimeout(() => {
@@ -407,6 +413,7 @@ socket.on('privateDanishIntelligence', (playerName, tippedPlayerNames, playerID,
     danishIntelligencePrivateMessage3.textContent = tippedPlayerNames[0] + ' & ' + tippedPlayerNames[1];
     danishIntelligencePrivateScreen.classList.remove('hidden');
 
+    // THIS WILL BE CHANGED WITH A BUTTON
     setTimeout(() => {
         danishIntelligencePrivateScreen.classList.add('hidden');
         socket.emit('requestFinishDanishIntelligence', playerID, lastOperation);
@@ -418,7 +425,9 @@ socket.on('finishDanishIntelligence', (playerID, lastOperation) => {
     danishIntelligencePublicMessage.classList.add('hidden');
 
     if (lastOperation) {
-
+        if (playerID === socket.id) {
+            socket.emit('requestDiscussionsPhase');
+        }
     } else {
         waitingOperationScreen.classList.remove('hidden');
         setTimeout(() => {
@@ -428,4 +437,90 @@ socket.on('finishDanishIntelligence', (playerID, lastOperation) => {
             }
         }, 5000);
     }
+});
+
+const oldPhotographsScreen = document.getElementById('oldPhotographsScreen');
+const oldPhotographsPlayerName = document.getElementById('oldPhotographsPlayerName');
+const oldPhotographsPublicMessage = document.getElementById('oldPhotographsPublicMessage');
+const oldPhotographsPrivateScreen = document.getElementById('oldPhotographsPrivateScreen');
+const oldPhotographsPrivateMessage1 = document.getElementById('oldPhotographsPrivateMessage1');
+const oldPhotographsPrivateMessage3 = document.getElementById('oldPhotographsPublicMessage3');
+
+socket.on('publicOldPhotographs', (playerName) => {
+    oldPhotographsPlayerName.textContent = playerName;
+    oldPhotographsPublicMessage.textContent = playerName + ' found evidence that shows them the names of two agents that were working for the same agency at the start.';
+
+    oldPhotographsScreen.classList.remove('hidden');
+    oldPhotographsPublicMessage.classList.remove('hidden');
+});
+
+socket.on('privateOldPhotographs', (playerName, tippedPlayerNames, playerID, lastOperation) => {
+    setTimeout(() => {
+        oldPhotographsPublicMessage.classList.add('hidden');
+    }, 5000);
+
+    oldPhotographsPrivateMessage1.textContent = 'The photos show that ' + tippedPlayerNames[0] + ' and ' + tippedPlayerNames[1] + ' worked for the same agency at the start.';
+    oldPhotographsPrivateMessage3.textContent = tippedPlayerNames[0] + ' & ' + tippedPlayerNames[1];
+    oldPhotographsPrivateScreen.classList.remove('hidden');
+
+    setTimeout(() => {
+        oldPhotographsPrivateScreen.classList.add('hidden');
+        socket.emit('requestFinishOldPhotographs', playerID, lastOperation);
+    }, 5000);
+});
+
+socket.on('finishOldPhotographs', (playerID, lastOperation) => {
+    oldPhotographsScreen.classList.add('hidden');
+    oldPhotographsPublicMessage.classList.add('hidden');
+
+    if (lastOperation) {
+        if (playerID === socket.id) {
+            socket.emit('requestDiscussionsPhase');
+        }
+    } else {
+        waitingOperationScreen.classList.remove('hidden');
+        setTimeout(() => {
+            waitingOperationScreen.classList.add('hidden');
+            if (playerID === socket.id) {
+                socket.emit('requestNextOperation');
+            }
+        }, 5000);
+    }
+});
+
+const confessionScreen = document.getElementById('confessionScreen');
+const confesserPlayerName = document.getElementById('confesserPlayerName');
+const confessedToPlayerName = document.getElementById('confessedToPlayerName');
+const confessionPublicMessage = document.getElementById('confessionPublicMessage');
+const confesserScreen = document.getElementById('confesserScreen');
+const playerButtons = document.getElementById('playerButtons');
+const confessionSelectBtn = document.getElementById('confessionSelectBtn');
+const confessedToScreen = document.getElementById('confessedToScreen');
+const confessedToMessage1 = document.getElementById('confessedToMessage1');
+const confessedToMessage2 = document.getElementById('confessedToMessage2');
+const confessionAgencyLogo = document.getElementById('confessionAgencyLogo');
+
+socket.on('publicConfession', (playerName) => {
+    confesserPlayerName.textContent = playerName;
+    confessionPublicMessage.textContent = playerName + ' must select one (and only one) other agent to show which agency they work for.'
+
+    confessionScreen.classList.remove('hidden');
+    confesserPlayerName.classList.remove('hidden');
+    confessionPublicMessage.classList.remove('hidden');
+});
+
+socket.on('confessorConfession', (playerName, playerRole, playerID, lastOperation) => {
+    setTimeout(() => {
+        confessionPublicMessage.classList.add('hidden');
+        }, 5000);
+
+
+
+
+});
+
+
+
+socket.on('discussionsPhase', (playerOperations) => {
+
 });
